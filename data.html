@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>含氟气体数据平台 | 科研数据管理与分析系统</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- 主界面 -->
+    <div id="mainContent">
+        <!-- 顶部状态栏 -->
+        <div class="status-bar">
+            <div class="status-items">
+                <div class="status-item">
+                    <i class="fas fa-database"></i>
+                    <span>数据服务：在线</span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-cloud"></i>
+                    <span>更新：2024年3月</span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>SSL加密连接</span>
+                </div>
+                <!-- 添加登录状态 -->
+                <div class="status-item" id="authStatus">
+                    <i class="fas fa-user"></i>
+                    <span id="loginStatusText">未登录</span>
+                    <button id="showLoginBtn" class="btn-status">登录</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <div class="logo">
+                        <i class="fas fa-chart-network"></i>
+                        <div class="logo-text">
+                            <span class="logo-main">Fgroup气体数据平台</span>
+                            <span class="logo-sub">F-Gas Data Platform</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="nav-menu">
+                    <a href="index.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>首页</span>
+                    </a>
+                    <a href="data.html" class="nav-link active">
+                        <i class="fas fa-database"></i>
+                        <span>数据查询</span>
+                    </a>
+                    <a href="team.html" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>研究团队</span>
+                    </a>
+                    <a href="publications.html" class="nav-link">
+                        <i class="fas fa-book"></i>
+                        <span>成果发表</span>
+                    </a>
+                    <a href="contact.html" class="nav-link">
+                        <i class="fas fa-envelope"></i>
+                        <span>联系我们</span>
+                    </a>
+                </div>
+                
+                <div class="nav-user">
+                    <div class="user-profile" id="userProfile" style="display: none;">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="user-info">
+                            <span id="userName" class="user-name">科研用户</span>
+                            <span class="user-role">高级研究员</span>
+                        </div>
+                        <button id="logoutBtn" class="btn-logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                    <button id="loginNavBtn" class="btn-nav-login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>登录/注册</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 侧边控制面板 -->
+            <aside class="control-sidebar">
+                <div class="sidebar-section">
+                    <div class="section-header">
+                        <i class="fas fa-filter"></i>
+                        <h3>数据筛选</h3>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-globe-americas"></i> 地理区域
+                        </label>
+                        <div class="region-grid">
+                            <label class="region-option active" data-region="global">
+                                <i class="fas fa-globe"></i>
+                                <span>全球</span>
+                            </label>
+                            <label class="region-option" data-region="china">
+                                <i class="fas fa-flag"></i>
+                                <span>中国</span>
+                            </label>
+                            <label class="region-option" data-region="usa">
+                                <i class="fas fa-flag-usa"></i>
+                                <span>美国</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-flask"></i> 气体类型
+                        </label>
+                        <div class="gas-type-selector">
+                            <select id="gasTypeSelect" class="gas-type-select">
+                                <option value="all">全部气体类型</option>
+                                <option value="CFC">CFC（氟氯烃）</option>
+                                <option value="HCFC">HCFC（氢氯氟烃）</option>
+                                <option value="HFC">HFC（氢氟烃）</option>
+                            </select>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-atom"></i> 具体物质
+                        </label>
+                        <div class="gas-selector">
+                            <select id="gasSelect" class="gas-select">
+                                <option value="all">全部物质</option>
+                            </select>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label class="filter-label">
+                            <i class="fas fa-calendar-alt"></i> 时间范围
+                        </label>
+                        <div class="time-range">
+                            <div class="time-inputs">
+                                <div class="input-group">
+                                    <label>起始年份</label>
+                                    <input type="number" id="startYear" min="1990" max="2023" value="2000">
+                                </div>
+                                <div class="input-group">
+                                    <label>结束年份</label>
+                                    <input type="number" id="endYear" min="1991" max="2023" value="2023">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="loadDataBtn" class="btn-query">
+                        <i class="fas fa-search"></i> 查询数据
+                        <span class="btn-badge" id="dataCount">0</span>
+                    </button>
+                </div>
+                
+                <div class="sidebar-section">
+                    <div class="section-header">
+                        <i class="fas fa-download"></i>
+                        <h3>数据导出</h3>
+                    </div>
+                    
+                    <div class="export-options">
+                        <button id="downloadCSV" class="btn-export">
+                            <i class="fas fa-file-csv"></i>
+                            <span>CSV格式</span>
+                        </button>
+                        <button id="downloadChart" class="btn-export">
+                            <i class="fas fa-file-image"></i>
+                            <span>图表图片</span>
+                        </button>
+                    </div>
+                    
+                    <div class="export-info">
+                        <i class="fas fa-info-circle"></i>
+                        <p>已登录用户可以下载完整数据集和图表文件</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 主显示区域 -->
+            <div class="main-display">
+                <!-- 图表展示区 -->
+                <div class="chart-section">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <h2 id="chartTitle">含氟气体排放趋势分析</h2>
+                            <div class="chart-subtitle">
+                                <span id="currentRegion">全球</span>
+                                <span class="divider">•</span>
+                                <span id="currentGas">全部气体类型</span>
+                            </div>
+                        </div>
+                        <div class="chart-controls">
+                            <div class="chart-type-selector">
+                                <button class="chart-type-btn active" data-type="line">
+                                    <i class="fas fa-chart-line"></i>
+                                </button>
+                                <button class="chart-type-btn" data-type="bar">
+                                    <i class="fas fa-chart-bar"></i>
+                                </button>
+                            </div>
+                            <div class="chart-tools">
+                                <button id="exportChart" class="tool-btn" title="导出图表">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="emissionsChart"></canvas>
+                        <div class="chart-overlay">
+                            <div class="no-data-message" id="noDataMessage">
+                                <i class="fas fa-chart-line"></i>
+                                <h3>暂无数据</h3>
+                                <p>请选择筛选条件并点击"查询数据"</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-legend" id="chartLegend">
+                        <!-- 图例将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <!-- 数据表格区 - 改进的横向年份展示 -->
+                <div class="table-section">
+                    <div class="table-header">
+                        <h3><i class="fas fa-table"></i> 详细数据表</h3>
+                        <div class="table-controls">
+                            <div class="table-search">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="搜索研究..." id="tableSearch">
+                            </div>
+                            <div class="table-scroll-info" id="scrollInfo">
+                                <span>左右拖动查看更多数据</span>
+                                <i class="fas fa-arrows-left-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container-wrapper">
+                        <div class="table-container-horizontal">
+                            <table id="dataTable">
+                                <thead>
+                                    <tr>
+                                        <th class="fixed-column">研究名称</th>
+                                        <!-- 年份表头将通过JavaScript动态生成 -->
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- 数据行将通过JavaScript动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="table-footer">
+                        <div class="table-info">
+                            共 <span id="tableRows">0</span> 项研究 • 
+                            <span id="tableYears">0</span> 年数据 • 
+                            最后更新: <span id="tableUpdate">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- 底部信息栏 -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-atom"></i>
+                        <span>氟气体数据平台</span>
+                    </div>
+                    <p class="footer-description">
+                        为全球气候变化研究提供高质量的含氟气体排放数据
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>数据来源</h4>
+                    <ul>
+                        <li>国际大气化学研究</li>
+                        <li>全球温室气体监测网</li>
+                        <li>科研机构合作数据</li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>相关链接</h4>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-book"></i> 使用文档</a></li>
+                        <li><a href="#"><i class="fas fa-chart-line"></i> 数据可视化指南</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>© 2024 氟气体数据平台. 所有数据仅供科学研究使用.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 登录/注册模态框 -->
+    <div id="authModal" class="modal">
+        <div class="modal-content auth-modal">
+            <div class="modal-header">
+                <div class="modal-logo">
+                    <div class="logo-circle">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <div>
+                        <h2>欢迎使用</h2>
+                        <p class="modal-subtitle">氟气体数据平台</p>
+                    </div>
+                </div>
+                <span class="close">&times;</span>
+            </div>
+            
+            <div class="modal-body">
+                <div class="auth-header">
+                    <h3>账户登录 / 注册</h3>
+                    <p>访问完整功能，下载数据与图表</p>
+                </div>
+                
+                <div class="auth-tabs">
+                    <button class="tab-btn active" id="loginTab" data-tab="login">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>登录账户</span>
+                    </button>
+                    <button class="tab-btn" id="registerTab" data-tab="register">
+                        <i class="fas fa-user-plus"></i>
+                        <span>注册账户</span>
+                    </button>
+                </div>
+                
+                <form id="loginForm" class="auth-form active">
+                    <div class="form-group">
+                        <label for="loginEmail">
+                            <i class="fas fa-envelope"></i> 邮箱地址
+                        </label>
+                        <input type="email" id="loginEmail" placeholder="请输入邮箱地址" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginPassword">
+                            <i class="fas fa-lock"></i> 密码
+                        </label>
+                        <div class="password-input">
+                            <input type="password" id="loginPassword" placeholder="请输入密码" required>
+                            <button type="button" class="toggle-password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox">
+                            <input type="checkbox" id="rememberMe">
+                            <span class="checkmark"></span>
+                            记住我
+                        </label>
+                        <a href="#" class="forgot-link">忘记密码？</a>
+                    </div>
+                    
+                    <button type="submit" class="btn-auth btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        登录平台
+                    </button>
+                </form>
+                
+                <form id="registerForm" class="auth-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="registerName">
+                                <i class="fas fa-user"></i> 姓名
+                            </label>
+                            <input type="text" id="registerName" placeholder="请输入真实姓名" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">
+                                <i class="fas fa-envelope"></i> 邮箱地址
+                            </label>
+                            <input type="email" id="registerEmail" placeholder="请输入邮箱地址" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="registerPassword">
+                                <i class="fas fa-lock"></i> 密码
+                            </label>
+                            <input type="password" id="registerPassword" placeholder="至少8位字符" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerConfirmPassword">
+                                <i class="fas fa-lock"></i> 确认密码
+                            </label>
+                            <input type="password" id="registerConfirmPassword" placeholder="请再次输入密码" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="registerInstitution">
+                            <i class="fas fa-university"></i> 研究机构/单位
+                        </label>
+                        <input type="text" id="registerInstitution" placeholder="请输入机构名称" required>
+                    </div>
+                    
+                    <div class="form-agreement">
+                        <label class="checkbox">
+                            <input type="checkbox" id="termsAgreement" required>
+                            <span class="checkmark"></span>
+                            我已阅读并同意
+                            <a href="#" class="agreement-link">《用户协议》</a>
+                            和
+                            <a href="#" class="agreement-link">《数据使用政策》</a>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn-auth btn-primary">
+                        <i class="fas fa-user-plus"></i>
+                        注册账户
+                    </button>
+                </form>
+                
+                <div class="auth-footer">
+                    <p>登录后可以：</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> 下载完整数据集</li>
+                        <li><i class="fas fa-check"></i> 导出高清图表</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
